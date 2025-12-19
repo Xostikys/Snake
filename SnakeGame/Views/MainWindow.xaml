@@ -1,0 +1,281 @@
+<Window x:Class="SnakeGame.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Змейка - Курсовая работа" 
+        Height="700" Width="900"
+        MinHeight="600" MinWidth="800"
+        Background="{StaticResource BackgroundBrush}"
+        WindowStartupLocation="CenterScreen"
+        KeyDown="Window_KeyDown"
+        Closing="Window_Closing">
+    
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="220"/>
+        </Grid.ColumnDefinitions>
+        
+        <!-- Игровое поле -->
+        <Border Grid.Column="0" 
+                Margin="20" 
+                BorderThickness="0"
+                CornerRadius="10"
+                Background="{StaticResource SurfaceBrush}">
+            <Canvas x:Name="GameCanvas" 
+                    ClipToBounds="True"
+                    SizeChanged="GameCanvas_SizeChanged"/>
+        </Border>
+        
+        <!-- Панель управления -->
+        <Border Grid.Column="1" 
+                Margin="0,20,20,20"
+                Background="{StaticResource SurfaceBrush}"
+                CornerRadius="10"
+                Padding="15">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                
+                <!-- Заголовок -->
+                <TextBlock Grid.Row="0" 
+                           Text="🐍 ЗМЕЙКА" 
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource AccentBrush}"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,20"/>
+                
+                <!-- Информация об игре -->
+                <StackPanel Grid.Row="1" Margin="0,0,0,20">
+                    <Border Background="#2A3F5F" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="СЧЁТ" 
+                                       Foreground="#8BC34A" 
+                                       FontSize="12" 
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="ScoreText" 
+                                       Text="0" 
+                                       Foreground="White" 
+                                       FontSize="28" 
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <Border Background="#2A3F5F" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="ДЛИНА" 
+                                       Foreground="#8BC34A" 
+                                       FontSize="12" 
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="LengthText" 
+                                       Text="3" 
+                                       Foreground="White" 
+                                       FontSize="28" 
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <Border Background="#2A3F5F" CornerRadius="8" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="ВРЕМЯ" 
+                                       Foreground="#8BC34A" 
+                                       FontSize="12" 
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="TimeText" 
+                                       Text="0:00" 
+                                       Foreground="White" 
+                                       FontSize="28" 
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                
+                <!-- Кнопки управления -->
+                <StackPanel Grid.Row="2" Margin="0,0,0,20">
+                    <Button x:Name="StartButton" 
+                            Content="▶ СТАРТ" 
+                            Style="{StaticResource GameButtonStyle}"
+                            Click="StartButton_Click"/>
+                    <Button x:Name="PauseButton" 
+                            Content="⏸ ПАУЗА" 
+                            Style="{StaticResource GameButtonStyle}"
+                            Click="PauseButton_Click"
+                            IsEnabled="False"/>
+                    <Button x:Name="HighScoresButton" 
+                            Content="🏆 РЕКОРДЫ" 
+                            Style="{StaticResource GameButtonStyle}"
+                            Click="HighScoresButton_Click"/>
+                </StackPanel>
+                
+                <!-- Настройки -->
+                <StackPanel Grid.Row="3" Margin="0,0,0,10">
+                    <TextBlock Text="Скорость:" 
+                               Foreground="White" 
+                               FontSize="12" 
+                               Margin="0,0,0,5"/>
+                    <Slider x:Name="SpeedSlider" 
+                            Minimum="1" 
+                            Maximum="10" 
+                            Value="5"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            ValueChanged="SpeedSlider_ValueChanged"/>
+                    <TextBlock x:Name="SpeedLabel" 
+                               Text="5" 
+                               Foreground="#8BC34A" 
+                               FontSize="14"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                    
+                    <TextBlock Text="Режим:" 
+                               Foreground="White" 
+                               FontSize="12" 
+                               Margin="0,15,0,5"/>
+                    <RadioButton x:Name="ClassicModeRadio"
+                                 Content="Классический (1 еда)"
+                                 Foreground="White"
+                                 FontSize="11"
+                                 IsChecked="True"
+                                 Checked="GameModeRadio_Checked"
+                                 Margin="0,3"/>
+                    <RadioButton x:Name="ExtendedModeRadio"
+                                 Content="Расширенный (3 еды)"
+                                 Foreground="White"
+                                 FontSize="11"
+                                 Checked="GameModeRadio_Checked"
+                                 Margin="0,3"/>
+                </StackPanel>
+                
+                <!-- Легенда типов еды -->
+                <Border Grid.Row="4" 
+                        Background="#1A1A2E" 
+                        CornerRadius="8" 
+                        Padding="10"
+                        Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Типы еды:" 
+                                   Foreground="#8BC34A" 
+                                   FontWeight="Bold" 
+                                   FontSize="12"
+                                   Margin="0,0,0,8"/>
+                        
+                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                            <Ellipse Width="12" Height="12" Fill="#DC143C" Margin="0,0,8,0"/>
+                            <TextBlock Text="Яблоко (+10)" Foreground="White" FontSize="11"/>
+                        </StackPanel>
+                        
+                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                            <Ellipse Width="12" Height="12" Fill="#FFD700" Margin="0,0,8,0"/>
+                            <TextBlock Text="Золотое (+30)" Foreground="White" FontSize="11"/>
+                        </StackPanel>
+                        
+                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                            <Ellipse Width="12" Height="12" Fill="#00BFFF" Margin="0,0,8,0"/>
+                            <TextBlock Text="Ускорение (+20)" Foreground="White" FontSize="11"/>
+                        </StackPanel>
+                        
+                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                            <Ellipse Width="12" Height="12" Fill="#FF69B4" Margin="0,0,8,0"/>
+                            <TextBlock Text="Звезда (+50)" Foreground="White" FontSize="11"/>
+                        </StackPanel>
+                        
+                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                            <Ellipse Width="12" Height="12" Fill="#9370DB" Margin="0,0,8,0"/>
+                            <TextBlock Text="Замедление (+15)" Foreground="White" FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Управление -->
+                <Border Grid.Row="5" 
+                        Background="#1A1A2E" 
+                        CornerRadius="8" 
+                        Padding="10"
+                        Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Управление:" 
+                                   Foreground="#8BC34A" 
+                                   FontWeight="Bold" 
+                                   FontSize="12"
+                                   Margin="0,0,0,5"/>
+                        <TextBlock Text="↑ ↓ ← → или WASD" 
+                                   Foreground="White" 
+                                   FontSize="11"/>
+                        <TextBlock Text="Пробел - пауза" 
+                                   Foreground="White" 
+                                   FontSize="11"/>
+                        <TextBlock Text="Enter - старт" 
+                                   Foreground="White" 
+                                   FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            </ScrollViewer>
+        </Border>
+        
+        <!-- Оверлей меню/паузы/конца игры -->
+        <Border x:Name="OverlayPanel" 
+                Grid.Column="0"
+                Background="#CC1A1A2E"
+                Margin="20"
+                CornerRadius="10"
+                Visibility="Visible">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="OverlayTitle" 
+                           Text="🐍 ЗМЕЙКА" 
+                           FontSize="48" 
+                           FontWeight="Bold"
+                           Foreground="#8BC34A"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,20"/>
+                <TextBlock x:Name="OverlayMessage" 
+                           Text="Нажмите СТАРТ для начала игры"
+                           FontSize="18"
+                           Foreground="White"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           Margin="0,0,0,30"/>
+                
+                <!-- Панель ввода имени (скрыта по умолчанию) -->
+                <StackPanel x:Name="NameInputPanel" Visibility="Collapsed">
+                    <TextBlock Text="Введите ваше имя:"
+                               Foreground="White"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,10"/>
+                    <TextBox x:Name="PlayerNameInput"
+                             Width="200"
+                             FontSize="16"
+                             Padding="10"
+                             MaxLength="20"
+                             HorizontalAlignment="Center"
+                             Text="Игрок"/>
+                    <Button Content="Сохранить результат"
+                            Style="{StaticResource GameButtonStyle}"
+                            Click="SaveScoreButton_Click"
+                            Margin="0,10,0,0"/>
+                </StackPanel>
+                
+                <Button x:Name="OverlayStartButton"
+                        Content="▶ НАЧАТЬ ИГРУ"
+                        Style="{StaticResource GameButtonStyle}"
+                        FontSize="20"
+                        Padding="30,15"
+                        Click="StartButton_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
